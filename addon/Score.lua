@@ -123,6 +123,13 @@ local bestPartner = { main = 0, off = 0 }
 
 local function hitOf(r) return r and r.stats and r.stats.hit or 0 end
 
+-- Whether two items are of one Unique-Equipped group (only one of them can
+-- be worn: Don Julio's and Don Rodrigo's Bands, hotfix Dec 1).
+local function sameGroup(a, b)
+    return a and b and type(a.unique) == "string" and a.unique == b.unique and a.id ~= b.id
+end
+Score.SameGroup = sameGroup
+
 -- Whether rec is the item in a slot (e = what's worn there). The same id
 -- with another random suffix is another item: "... of the Eagle" on, "...
 -- of Shadow Wrath" in your bags (it got no score at all, and so the coin).
@@ -202,9 +209,13 @@ function Score.Upgrade(rec, weights)
             if a.pending or b.pending then return nil end
             local wornA, wornB = worn(a, rec), worn(b, rec)
             if (wornA and wornB) or ((wornA or wornB) and rec.unique) then return nil end
+            -- One of its group on already: it can only go in that one's place.
+            local groupA, groupB = sameGroup(a.rec, rec), sameGroup(b.rec, rec)
             local target
             if wornA then target = s.pair
             elseif wornB then target = slotKey
+            elseif groupA then target = slotKey
+            elseif groupB then target = s.pair
             else target = (a.points <= b.points) and slotKey or s.pair end
             local e = eq(target)
             slotKey, base, hitOut = target, e.points, hitOf(e.rec)
@@ -753,7 +764,8 @@ function Score.BuildPlan(res, keep)
         local e = eq(other)
         local second, gain2
         for _, ev in ipairs(list(key)) do
-            if ev ~= first and free(ev) and ev.rec.id ~= e.id and (not questOf(ev) or questOf(ev) ~= questOf(first)) then
+            if ev ~= first and free(ev) and ev.rec.id ~= e.id and not sameGroup(ev.rec, first.rec)
+                and (not questOf(ev) or questOf(ev) ~= questOf(first)) then
                 local g = (ev.points or 0) - e.points + Score.HitPastCap(hitOf(ev.rec) + hitOf(first.rec),
                     hitOf(e.rec) + hitOf(eq(first.slot).rec)) - Score.HitPastCap(hitOf(first.rec), hitOf(eq(first.slot).rec))
                 if not second or g > gain2 then second, gain2 = ev, g end

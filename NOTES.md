@@ -458,6 +458,15 @@ data quirk: QuestieDB marks Master Sergeant Biggins (12781, Alliance PvP vendor)
   GetSubZoneText (WING_SUBZONES), then Waypoint.wingSeen (Loot.HintWing on a targeted/moused-over wing
   boss; cleared on a new run or leaving), and only last the classic 302-305 table. /gp report: "map <id>
   <name> in <instance> #<id> = <GearPath's place>" (Sources.MapPart). In-game wing check still to do.
+  0.8.15 (Dec 1): Off-spec on tooltips (CurseForge r173ym0n28711, "off spec in the tool tips ...
+  Prot/Fury or Resto/Feral"). GP.char.offSpec = spec key; Classes.OffSpec/SetOffSpec (fires
+  OffSpecChanged); Tooltip.OffSpecEval (Score.UpgradeAs, cached by link) and AddOffSpec; Settings.offPick.
+  Wording "Off-spec (<spec>)  +N%", white/grey, okayed from a mockup. Roll.Verdict tries it first.
+  Hotfix Dec 1: Don Julio's/Rodrigo's Bands share an equip category: Items.LimitCategory reads
+  "Unique-Equipped: <group> (1)" (ITEM_LIMIT_CATEGORY_MULTIPLE or English) into rec.unique =
+  "cat:<group>"; Score.SameGroup keeps Upgrade's ring target on the worn group-mate and BuildPlan's
+  second ring out of the first's group. Stamina 15 hp/point: weights left alone (tanks already have it
+  as the top stat; others use it as a tiebreaker).
   Open (not code): QuestieDB 1.1.0 has 104 gear-dropping NPCs with no spawn, zone or level (about
   86 of them Forever's new ones): their drops read "location not in the database yet" without
   ForeverDungeonJournal. Hit caps (5% / 4%, dual wield 24%) are still the October beta's numbers

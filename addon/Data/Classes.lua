@@ -460,6 +460,31 @@ function Classes.SetSpec(key)
     return true
 end
 
+-- Off-spec on tooltips (0.8.15, asked for on CurseForge: "off spec in the
+-- tool tips, especially good for Prot/Fury or Resto/Feral"): another of
+-- your specs (or custom sets), kept per character in GP.char.offSpec. Nil
+-- when none is chosen, or it's the spec in use.
+function Classes.OffSpec()
+    local key = GP.char and GP.char.offSpec
+    if type(key) ~= "string" then return nil end
+    if key == Classes.Spec().key then return nil end
+    for _, s in ipairs(Classes.Specs()) do
+        if s.key == key then return s end
+    end
+end
+
+function Classes.SetOffSpec(key)
+    if not GP.char then return false end
+    if key ~= nil then
+        local found
+        for _, s in ipairs(Classes.Specs()) do if s.key == key then found = true end end
+        if not found then return false end
+    end
+    GP.char.offSpec = key
+    GP.Fire("OffSpecChanged", key)
+    return true
+end
+
 -- The base weights of the spec in use (before your own changes).
 function Classes.BaseWeights(class)
     return Classes.Spec(class).weights or Classes.Data(class).weights

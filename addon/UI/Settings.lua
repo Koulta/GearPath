@@ -336,6 +336,27 @@ UI.RegisterPage("settings", {
         y = row(c, y, "Spec",
             "Which stats count, and for melee and hunters which weapon speed. Healing specs list healer gear. Your own changes to the weights are kept for each spec. New custom set... saves the weights you use now under a name of your own.",
             specPick)
+        -- Off-spec on tooltips (0.8.15): a second line, by another spec's weights.
+        local offPick = GP.Dropdown(c, { width = 200,
+            keys = function()
+                local keys = { "_none" }
+                local mine = GP.Classes.Spec().key
+                for _, s in ipairs(GP.Classes.Specs()) do
+                    if s.key ~= mine then keys[#keys + 1] = s.key end
+                end
+                return keys
+            end,
+            labels = setmetatable({}, { __index = function(_, k)
+                if k == "_none" then return L["None"] end
+                return specLabels[k]
+            end }),
+            get = function() local s = GP.Classes.OffSpec() return s and s.key or "_none" end,
+            set = function(k) GP.Classes.SetOffSpec(k ~= "_none" and k or nil) end })
+        onRefresh(function() offPick.Refresh() end)
+        Settings.offPick = offPick
+        y = row(c, y, "Off-spec",
+            "A second line on gear tooltips: how much better it is for this spec too (its own weights and weapons), so you can see what to keep for Fury while you tank, say.",
+            offPick)
         -- How you fight (0.8.10): weapons that don't fit drop off the lists.
         local styleLabels = { any = L["Any"], two = L["Two-hander"], shield = L["One-hand and shield"],
             held = L["One-hand and off-hand item"], dual = L["Two one-handers"] }

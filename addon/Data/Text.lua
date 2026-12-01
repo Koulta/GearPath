@@ -935,6 +935,16 @@ t("Untick the kinds of weapon you don't use with this spec (everything but dagge
     "이 전문화에서 쓰지 않는 무기 종류의 체크를 해제하세요(예: 단검만 남기기). 목록과 툴팁에서 빠집니다.",
     "取消勾选此专精不用的武器类型（例如只留匕首）。它们不会出现在列表和提示中。",
     "取消勾選此專精不用的武器類型（例如只留匕首）。它們不會出現在列表和提示中。")
+t("Off-spec", "Zweitspezialisierung", "Spécialisation secondaire", "Especialización secundaria", "Especialização secundária", "Вторая специализация", "보조 전문화", "副专精", "副專精")
+t("A second line on gear tooltips: how much better it is for this spec too (its own weights and weapons), so you can see what to keep for Fury while you tank, say.",
+    "Eine zweite Zeile in Ausrüstungs-Tooltips: wie viel besser es auch für diese Spezialisierung ist (mit deren Gewichtungen und Waffen), damit du etwa beim Tanken siehst, was du für Furor behalten solltest.",
+    "Une deuxième ligne dans les infobulles d'équipement : à quel point l'objet est meilleur pour cette spécialisation aussi (ses propres valeurs et armes), pour voir par exemple quoi garder pour Fureur pendant que vous tankez.",
+    "Una segunda línea en los tooltips de equipo: cuánto mejor es también para esta especialización (sus propios valores y armas), para ver, por ejemplo, qué guardar para Furia mientras tanqueas.",
+    "Uma segunda linha nas dicas de equipamento: o quanto é melhor também para esta especialização (seus próprios pesos e armas), para ver, por exemplo, o que guardar para Fúria enquanto você tanqueia.",
+    "Вторая строка в подсказках к снаряжению: насколько предмет лучше и для этой специализации (по её весам и оружию), чтобы, например, видеть, что оставить для Неистовства, пока вы танкуете.",
+    "장비 툴팁에 두 번째 줄을 추가합니다: 이 전문화(고유 가중치와 무기 기준)에서도 얼마나 더 좋은지 보여 주므로, 예를 들어 탱킹하는 동안 분노 전문화용으로 무엇을 챙길지 알 수 있습니다.",
+    "在装备提示中加入第二行：此物品对这个专精（按其权重和武器）有多大提升，例如坦克时也能看出该为狂怒留下什么。",
+    "在裝備提示中加入第二行：此物品對這個專精（按其權重和武器）有多大提升，例如坦克時也能看出該為狂怒留下什麼。")
 t("Weapons", "Waffen", "Armes", "Armas", "Armas", "Оружие", "무기", "武器", "武器")
 t("How you fight with this spec. Weapons that don't fit (a two-hander when you use a shield, say) are left off the lists and tooltips. Ranged weapons and wands aren't affected.",
     "Wie du mit dieser Spezialisierung kämpfst. Waffen, die nicht passen (etwa eine Zweihandwaffe, wenn du einen Schild nutzt), fehlen in den Listen und Tooltips. Fernkampfwaffen und Zauberstäbe sind nicht betroffen.",

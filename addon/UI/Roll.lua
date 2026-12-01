@@ -39,8 +39,13 @@ function Roll.Verdict(rec)
         return string.format(L["GearPath: %s for you (%s)"], gain({ slot = slot, delta = delta, pct = pct }),
             GP.Slots.Label(slot) or "?"), GOOD
     end
-    local mine = Classes.Spec()
+    -- Your other specs, the off-spec you chose in Settings first.
+    local mine, chosen = Classes.Spec(), Classes.OffSpec()
+    local order = { chosen }
     for _, spec in ipairs(Classes.Specs()) do
+        if not chosen or spec.key ~= chosen.key then order[#order + 1] = spec end
+    end
+    for _, spec in ipairs(order) do
         if spec.key ~= mine.key then
             local s, d, p, b = Score.UpgradeAs(rec, spec)
             if s and d and Score.BigEnough(d, b) then

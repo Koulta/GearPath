@@ -235,6 +235,7 @@ for round = 1, ROUNDS do
         GP.SetSetting("browseSort", pick(UI.SORT_KEYS))
         local specs = GP.Classes.Specs()
         GP.Classes.SetSpec(pick(specs).key)
+        GP.Classes.SetOffSpec(chance(0.6) and pick(specs).key or nil)
         if chance(0.2) then
             GP.char.weights = { [pick({ "sta", "int", "hit", "crit", "sp", "agi", "str", "armor" })] = pick({ 0, 0.5, 3, 25, -1 }) }
             GP.Fire("WeightsChanged")

@@ -10,6 +10,10 @@
 --   on your lists, grey not an upgrade. (Settled with Koulta Nov 7 from a
 --   mockup, after a 0-100 rating that didn't explain itself: "location,
 --   % +/- better than equipped". Don't change it without a mockup he okays.)
+--   With an off-spec chosen (Settings > Off-spec, 0.8.15), a second line by
+--   its weights, white when it's better, grey when not:
+--       GearPath (Protection)                            -4%
+--       Off-spec (Fury)                                 +18%
 --   NPCs and mobs: the upgrades they drop, sell or give for a quest.
 -- Anything secret (a unit in combat, say) is skipped.
 
@@ -43,6 +47,39 @@ end
 local function line(tt, left, right, lc, rc)
     rc = rc or lc
     tt:AddDoubleLine(left, right, lc[1], lc[2], lc[3], rc[1], rc[2], rc[3])
+end
+
+-- By your off-spec's weights (Settings > Off-spec): its slot, delta, pct,
+-- base, or nil. Kept by link until the next scoring or change of weights.
+local offCache, offCount = {}, 0
+local function clearOff() offCache, offCount = {}, 0 end
+GP.On("ScoresChanged", clearOff)
+GP.On("WeightsChanged", clearOff)
+GP.On("SpecChanged", clearOff)
+GP.On("OffSpecChanged", clearOff)
+
+function Tooltip.OffSpecEval(rec)
+    local spec = GP.Classes.OffSpec()
+    if not (spec and rec and rec.equipLoc and rec.classID) then return nil end
+    if rec.classes and not rec.classes[UnitClass("player")] then return nil end
+    if not GP.Classes.CanUse(rec.classID, rec.subClassID, rec.equipLoc) then return nil end
+    local key = tostring(rec.link or rec.id)
+    local hit = offCache[key]
+    if hit ~= nil then return hit or nil end
+    local slot, delta, pct, base, points = GP.Score.UpgradeAs(rec, spec)
+    local ev = slot and { rec = rec, spec = spec, slot = slot, delta = delta, pct = pct, base = base, points = points } or false
+    if offCount > 500 then clearOff() end
+    offCache[key], offCount = ev, offCount + 1
+    return ev or nil
+end
+
+-- "Off-spec (Fury)  +18%": white when it's an upgrade there, grey when not.
+function Tooltip.AddOffSpec(tt, rec)
+    local ev = Tooltip.OffSpecEval(rec)
+    if not ev then return false end
+    local better = ev.delta and ev.delta > 0 and GP.Score.BigEnough(ev.delta, ev.base)
+    line(tt, "Off-spec (" .. GP.Classes.SpecName(ev.spec) .. ")", Tooltip.Compare(ev), better and UP or DIM)
+    return true
 end
 
 -- The verdict, as a colour: whether the item is better than what you have
@@ -99,10 +136,17 @@ function Tooltip.Add(tt, id, link)
     if not ev then
         ev = Tooltip.QuickEval(rec)
         if not ev then
+            -- Not for this spec (a two-hander while you tank with a shield),
+            -- but maybe for your off-spec.
+            local off = Tooltip.OffSpecEval(rec)
+            if off then
+                tt:AddLine(" ")
+                Tooltip.AddOffSpec(tt, rec)
+            end
             -- Gear you'll never wear, in your bags: safe to sell.
             local l = link or (rec and rec.link)
             if GP.Sell and GP.Sell.inBags[id] and GP.Sell.Safe(l) then
-                tt:AddLine(" ")
+                if not off then tt:AddLine(" ") end
                 GP.Sell.TooltipLine(tt, id, l)
             end
             return
@@ -111,6 +155,7 @@ function Tooltip.Add(tt, id, link)
     local color, better = Tooltip.Color(ev)
     tt:AddLine(" ")
     line(tt, title(), Tooltip.Compare(ev), color)
+    Tooltip.AddOffSpec(tt, rec)
     -- An effect the score leaves out (wording okayed by Koulta, Nov 15).
     local effect = ev.rec and ev.rec.effect
     if effect then

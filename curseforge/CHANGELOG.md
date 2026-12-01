@@ -1,5 +1,13 @@
 # GearPath changelog
 
+## 0.8.15
+
+### Added
+- **Off-spec on tooltips.** Settings > Stat weights > **Off-spec**: pick another of your specs (or a custom set) and gear tooltips get a second line, "Off-spec (Fury) +18%", by that spec's weights and weapons. White when it's better there, grey when not. A two-hander shows its Fury line even while you tank with a shield. The loot roll line checks this spec first too. Thanks, r173ym0n28711.
+
+### Fixed
+- **Unique-Equipped groups** (hotfix Dec 1: Don Julio's and Don Rodrigo's Bands can't be worn together). GearPath no longer suggests both, and one of a group is only weighed against the one you wear.
+
 ## 0.8.14
 
 ### Changed

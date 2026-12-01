@@ -27,6 +27,9 @@ I[401] = { "Ring B", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT
 I[402] = { "Ring X", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 40 } }
 I[403] = { "Ring Y", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 16 } }
 I[404] = { "Unique Ring", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 30 }, { "Unique" } }
+I[406] = { "Don Julio's Band", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 35 }, { "Unique-Equipped: Don Bands (1)" } }
+I[407] = { "Don Rodrigo's Band", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 32 }, { "Unique-Equipped: Don Bands (1)" } }
+I[408] = { "Pair Ring", 2, 25, 20, "INVTYPE_FINGER", 4, 0, { ITEM_MOD_STAMINA_SHORT = 33 }, { "Unique-Equipped: Pair Rings (2)" } }
 I[410] = { "Big 2H", 2, 28, 20, "INVTYPE_2HWEAPON", 2, 8, { ITEM_MOD_STRENGTH_SHORT = 10, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 25 } }
 I[411] = { "Sword 1H", 2, 26, 20, "INVTYPE_WEAPON", 2, 7, { ITEM_MOD_STRENGTH_SHORT = 4, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 16 } }
 I[412] = { "Shield", 2, 26, 20, "INVTYPE_SHIELD", 4, 6, { ITEM_MOD_STAMINA_SHORT = 5 } }
@@ -180,6 +183,40 @@ wear({ [11] = 402, [12] = 401 })
 check(S.Upgrade(rec(402)) == "Finger1Slot", "a second copy of a ring you wear goes on the other finger")
 wear({ [11] = 404, [12] = 401 })
 check(rec(404).unique == true and S.Upgrade(rec(404)) == nil, "a Unique ring you wear isn't suggested again")
+
+-- Unique-Equipped groups (hotfix Dec 1: Don Julio's and Don Rodrigo's
+-- Bands, one at a time): one of the group goes in the other's place only.
+check(rec(406).unique == "cat:Don Bands" and rec(407).unique == "cat:Don Bands", "Unique-Equipped: Don Bands (1) is read as a group")
+check(rec(408).unique == false, "a group that allows two isn't limited")
+check(GP.Items.LimitCategory("Unique-Equipped: Don Bands (1)") == "Don Bands", "the group's name")
+wear({ [11] = 406, [12] = 401 })
+local slotR, deltaR = S.Upgrade(rec(407))
+check(slotR == "Finger0Slot" and near(deltaR, (32 - 35) * 0.5), "Rodrigo's Band only goes over Julio's, not the weaker ring (" .. tostring(slotR) .. ")")
+wear({ [11] = 400, [12] = 401 })
+plan, total, by = planOf({ 406, 407 })
+check(by["Don Julio's Band"] and not by["Don Rodrigo's Band"], "the Route never plans both bands")
+plan, total, by = planOf({ 406, 407, 405 })
+check(by["Don Julio's Band"] and by["Ring Z"] and not by["Don Rodrigo's Band"], "the second ring is from outside the group")
+
+-- Off-spec on tooltips (0.8.15): Protection, with Fury as the off-spec.
+C.SetSpec("protection")
+wear({ [16] = 411, [17] = 412 })
+local big = rec(410)
+check(GP.Tooltip.QuickEval(big) == nil, "a two-hander isn't for a Protection warrior with a shield")
+check(C.OffSpec() == nil and GP.Tooltip.OffSpecEval(big) == nil, "no off-spec chosen: no second line")
+check(C.SetOffSpec("fury") and C.OffSpec().key == "fury", "Fury chosen as the off-spec")
+local off = GP.Tooltip.OffSpecEval(big)
+check(off and off.slot == "MainHandSlot" and off.delta > 0, "the two-hander is an upgrade for Fury")
+local lines = {}
+local tt = { AddLine = function(_, t) lines[#lines + 1] = t end, AddDoubleLine = function(_, l, r) lines[#lines + 1] = l .. "|" .. r end }
+GP.Tooltip.Add(tt, 410, H.Link(410))
+local saw
+for _, l in ipairs(lines) do if l:find("^Off%-spec %(Fury%)|") then saw = l end end
+check(saw ~= nil, "the tooltip has an Off-spec (Fury) line (" .. table.concat(lines, " / ") .. ")")
+check(not C.SetOffSpec("nope"), "an unknown spec isn't taken")
+C.SetSpec("fury")
+check(C.OffSpec() == nil, "the off-spec is ignored while it's the spec in use")
+check(C.SetOffSpec(nil) and GP.char.offSpec == nil, "off-spec cleared")
 
 -- 5. Damage-and-healing spell power is Healing too.
 as("PALADIN")

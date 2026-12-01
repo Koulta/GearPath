@@ -315,9 +315,29 @@ local function effectLine(text)
     if (type(proc) == "string" and proc ~= "" and text:sub(1, #proc) == proc) or text:find("^Chance on hit:") then return "proc" end
 end
 
+-- "Unique-Equipped: Don Bands (1)": a group of items only one of which can
+-- be worn at a time (Don Julio's and Don Rodrigo's Bands, hotfix Dec 1).
+-- Returns the group's name when only one may be worn, else nil.
+local function limitCategory(left)
+    local function from(fmt)
+        if type(fmt) ~= "string" or fmt == "" then return nil end
+        local pat = "^" .. fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%%%s", "(.+)"):gsub("%%%%d", "(%%d+)") .. "$"
+        return left:match(pat)
+    end
+    local cat, n = from(rawget(_G, "ITEM_LIMIT_CATEGORY_MULTIPLE"))
+    if not cat then cat, n = left:match("^Unique%-Equipped: (.+) %((%d+)%)$") end
+    if not cat then
+        cat = from(rawget(_G, "ITEM_LIMIT_CATEGORY")) or left:match("^Unique%-Equipped: ([^%(]+)$")
+        n = cat and "1"
+    end
+    if cat and tonumber(n) == 1 then return cat end
+end
+Items.LimitCategory = limitCategory
+
 -- Reads stats out of an item's tooltip. Returns found (key -> value),
 -- the classes it's limited to (a set of localized names, or nil),
--- whether it's unique-equipped, and a requirement you don't meet (or nil).
+-- whether it's unique-equipped (true, or "cat:<group>" for one of a group
+-- only one of which can be worn), and a requirement you don't meet (or nil).
 function Items.ParseTooltip(data)
     local found, classes, unique, needs, rule, rep = {}, nil, false, nil, nil, nil
     local lines = tooltipLines(data)
@@ -373,6 +393,8 @@ function Items.ParseTooltip(data)
             if left == ITEM_UNIQUE or left == "Unique" or (ITEM_UNIQUE_EQUIPPABLE and left == ITEM_UNIQUE_EQUIPPABLE) then
                 unique = true
             end
+            local cat = limitCategory(left)
+            if cat then unique = "cat:" .. cat end
             needs = needs or unmetNeed(lines[i], left)
             rule = rule or anyNeed(left)
             rep = rep or Items.RepNeed(left)
